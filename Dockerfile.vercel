@@ -7,7 +7,9 @@ COPY vite.config.js ./
 COPY public ./public
 RUN npm run build
 
-FROM composer:2 AS dependencies
+FROM dunglas/frankenphp:1-php8.3-alpine AS dependencies
+COPY --from=composer:2 /usr/bin/composer /usr/local/bin/composer
+RUN install-php-extensions bcmath intl pdo_mysql pdo_pgsql pdo_sqlite zip
 WORKDIR /app
 COPY composer.json composer.lock ./
 RUN composer install --no-dev --no-scripts --no-autoloader --prefer-dist --no-interaction
