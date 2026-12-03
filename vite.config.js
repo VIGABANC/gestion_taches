@@ -11,7 +11,8 @@ export default defineConfig({
         tailwindcss(),
     ],
     server: {
-        allowedHosts: ['sb-4vfbjl6ngv0l.vercel.run', 'sb-2t02s27ef8ew.vercel.run'],
+        host: true,
+        allowedHosts: ['.vercel.run'],
         proxy: {
             '/api': {
                 target: 'http://localhost:8000',
