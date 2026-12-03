@@ -27,8 +27,9 @@ RUN mkdir -p /tmp/laravel-views \
 ENV APP_ENV=production \
     APP_DEBUG=false \
     LOG_CHANNEL=stderr \
-    CACHE_STORE=array \
-    SESSION_DRIVER=cookie \
+    CACHE_STORE=database \
+    SESSION_DRIVER=database \
+    QUEUE_CONNECTION=sync \
     VIEW_COMPILED_PATH=/tmp/laravel-views
 EXPOSE 80
 CMD ["frankenphp", "run", "--config", "/etc/caddy/Caddyfile"]

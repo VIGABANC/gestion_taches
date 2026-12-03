@@ -4,6 +4,11 @@
 !.env.example
 node_modules
 vendor
+projet.zip
+database/*.sqlite
+public/hot
+public/build
+public/storage
 storage/logs/*
 storage/framework/cache/data/*
 storage/framework/sessions/*
