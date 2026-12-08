@@ -1,5 +1,5 @@
 import type { DefaultSession } from 'next-auth';
-import type { JWT } from 'next-auth/jwt';
+import 'next-auth/jwt';
 
 export type SessionRole = 'admin' | 'division_responsable';
 
