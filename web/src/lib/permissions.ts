@@ -19,6 +19,11 @@ export function canDeleteTask(viewer: Viewer): boolean {
   return viewer.role === 'admin';
 }
 
+// Divisions and admin accounts are managed only by admins.
+export function canManageAccounts(viewer: Viewer): boolean {
+  return viewer.role === 'admin';
+}
+
 export function canAssignTaskToDivision(viewer: Viewer, divisionId: number): boolean {
   if (viewer.role === 'admin') return true;
   return viewer.divisionId !== null && viewer.divisionId === divisionId;
