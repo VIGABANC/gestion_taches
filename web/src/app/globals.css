@@ -1,0 +1,26 @@
+@import 'tailwindcss';
+
+/* Colors carried over from the Laravel/React app's variables.css. */
+:root {
+  --background: #f8fafc;
+  --foreground: #1e293b;
+  --card: #ffffff;
+  --primary: #4a6bff;
+  --primary-hover: #3a56d4;
+  --primary-foreground: #ffffff;
+  --muted-foreground: #64748b;
+  --border: #e2e8f0;
+  --error: #ef4444;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-error: var(--error);
+}
