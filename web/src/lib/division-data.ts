@@ -7,6 +7,7 @@ import { getViewer } from '@/lib/session';
 import type { DashboardTask } from '@/lib/task-status';
 
 const RECENT_ACTIVITY_LIMIT = 10;
+const RECENT_DOCUMENTS_LIMIT = 10;
 
 export type DivisionViewer = Viewer & { divisionId: number };
 
@@ -119,6 +120,26 @@ export async function loadTaskHistoryEntries(taskId: number): Promise<HistoryEnt
     description: row.description,
     changeDate: row.changeDate.toISOString(),
   }));
+}
+
+export type RecentDocument = {
+  id: number;
+  taskName: string;
+  path: string;
+};
+
+export async function loadRecentDocuments(divisionId: number): Promise<RecentDocument[]> {
+  return getDb()
+    .select({
+      id: documentPaths.id,
+      taskName: tasks.name,
+      path: documentPaths.path,
+    })
+    .from(documentPaths)
+    .innerJoin(tasks, eq(documentPaths.taskId, tasks.id))
+    .where(eq(tasks.divisionId, divisionId))
+    .orderBy(desc(documentPaths.id))
+    .limit(RECENT_DOCUMENTS_LIMIT);
 }
 
 export async function loadTaskStatusHistory(taskId: number): Promise<StatusEntry[]> {

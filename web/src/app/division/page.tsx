@@ -1,10 +1,13 @@
 import { redirect } from 'next/navigation';
-import { loadDivisionOverview, requireDivisionViewer } from '@/lib/division-data';
+import { loadDivisionOverview, loadRecentDocuments, requireDivisionViewer } from '@/lib/division-data';
 import { STATUS_ORDER } from '@/lib/task-status';
 
 export default async function DivisionDashboardPage() {
   const viewer = await requireDivisionViewer();
-  const overview = await loadDivisionOverview(viewer.divisionId);
+  const [overview, recentDocuments] = await Promise.all([
+    loadDivisionOverview(viewer.divisionId),
+    loadRecentDocuments(viewer.divisionId),
+  ]);
   if (!overview.division) redirect('/');
 
   const { division, tasks, recentActivity } = overview;
@@ -80,6 +83,26 @@ export default async function DivisionDashboardPage() {
           )}
         </section>
       </div>
+
+      <section aria-labelledby="documents-heading" className="flex flex-col gap-4 rounded-xl bg-card p-6 shadow-sm">
+        <h2 id="documents-heading" className="text-lg font-semibold text-foreground">
+          Recent Documents
+        </h2>
+        {recentDocuments.length === 0 ? (
+          <p className="text-muted-foreground">Aucun document</p>
+        ) : (
+          <ul className="flex flex-col divide-y divide-border">
+            {recentDocuments.map((file) => (
+              <li key={file.id} className="flex flex-wrap items-center justify-between gap-2 py-3">
+                <span className="text-foreground">{file.taskName}</span>
+                <a href={`/api/documents/${file.id}`} className="text-primary underline-offset-4 hover:underline">
+                  {file.path}
+                </a>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
     </main>
   );
 }
