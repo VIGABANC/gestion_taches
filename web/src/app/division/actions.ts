@@ -4,7 +4,7 @@ import { desc, eq } from 'drizzle-orm';
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 import { getDb } from '@/db';
-import { statuses, tasks } from '@/db/schema';
+import { historiques, statuses, tasks } from '@/db/schema';
 import { canUpdateTask } from '@/lib/permissions';
 import { getViewer } from '@/lib/session';
 import { findTaskForViewer } from '@/lib/task-access';
@@ -73,5 +73,22 @@ export async function updateTaskStatus(_previous: TaskActionState, formData: For
   if (!(await authorizeTask(taskId))) return { error: 'Task not found' };
 
   await recordStatus(taskId, status);
+  return { saved: true };
+}
+
+const historyDescriptionSchema = z.string().trim().min(1).max(5000);
+
+export async function addHistoryEntry(_previous: TaskActionState, formData: FormData): Promise<TaskActionState> {
+  const parsedId = taskIdSchema.safeParse(formData.get('taskId'));
+  if (!parsedId.success) return { error: 'Invalid task' };
+  const taskId = parsedId.data;
+
+  const parsedDescription = historyDescriptionSchema.safeParse(formData.get('description'));
+  if (!parsedDescription.success) return { error: 'Description is required (max 5000 characters)' };
+
+  if (!(await authorizeTask(taskId))) return { error: 'Task not found' };
+
+  await getDb().insert(historiques).values({ description: parsedDescription.data, taskId });
+  revalidatePath(`/division/tasks/${taskId}/history`);
   return { saved: true };
 }

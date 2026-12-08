@@ -1,7 +1,7 @@
 import { asc, desc, eq, sql } from 'drizzle-orm';
 import { redirect } from 'next/navigation';
 import { getDb } from '@/db';
-import { divisions, documentPaths, statuses, tasks } from '@/db/schema';
+import { divisions, documentPaths, historiques, statuses, tasks } from '@/db/schema';
 import type { Viewer } from '@/lib/permissions';
 import { getViewer } from '@/lib/session';
 import type { DashboardTask } from '@/lib/task-status';
@@ -95,6 +95,30 @@ export async function loadDivisionOverview(divisionId: number) {
     tasks: divisionTasks,
     recentActivity,
   };
+}
+
+export type HistoryEntry = {
+  id: number;
+  description: string;
+  changeDate: string;
+};
+
+export async function loadTaskHistoryEntries(taskId: number): Promise<HistoryEntry[]> {
+  const rows = await getDb()
+    .select({
+      id: historiques.id,
+      description: historiques.description,
+      changeDate: historiques.changeDate,
+    })
+    .from(historiques)
+    .where(eq(historiques.taskId, taskId))
+    .orderBy(desc(historiques.changeDate), desc(historiques.id));
+
+  return rows.map((row) => ({
+    id: row.id,
+    description: row.description,
+    changeDate: row.changeDate.toISOString(),
+  }));
 }
 
 export async function loadTaskStatusHistory(taskId: number): Promise<StatusEntry[]> {

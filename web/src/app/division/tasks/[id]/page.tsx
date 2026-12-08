@@ -33,6 +33,9 @@ export default async function DivisionTaskDetailPage({ params }: TaskDetailPageP
       <header className="flex flex-col gap-3">
         <h1 className="text-2xl font-semibold text-foreground">{task.name}</h1>
         <StatusBadge status={currentStatus} />
+        <Link href={`/division/tasks/${task.id}/history`} className="text-sm font-medium text-primary hover:underline">
+          View task history
+        </Link>
       </header>
 
       <dl className="grid gap-4 rounded-xl bg-card p-6 shadow-sm md:grid-cols-2">
