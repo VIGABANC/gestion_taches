@@ -27,6 +27,16 @@ export function HistoryEntryForm({ taskId }: HistoryEntryFormProps) {
           className="rounded-md border border-border bg-card px-3 py-2 text-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30"
         />
       </label>
+      <label className="flex flex-col gap-1 text-sm font-medium text-foreground">
+        Attached document (optional)
+        <input
+          type="file"
+          name="file"
+          accept=".pdf,.doc,.docx,.txt"
+          className="text-sm text-muted-foreground file:mr-3 file:rounded-md file:border-0 file:bg-secondary file:px-3 file:py-2 file:font-medium file:text-secondary-foreground"
+        />
+        <span className="text-xs font-normal text-muted-foreground">PDF, DOC, DOCX or TXT, up to 2 MB</span>
+      </label>
       <div className="flex flex-wrap items-center gap-3">
         <button
           type="submit"

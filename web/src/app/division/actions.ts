@@ -1,10 +1,12 @@
 'use server';
 
+import { put } from '@vercel/blob';
 import { desc, eq } from 'drizzle-orm';
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 import { getDb } from '@/db';
-import { historiques, statuses, tasks } from '@/db/schema';
+import { documentPaths, historiques, statuses, tasks } from '@/db/schema';
+import { buildDocumentPathname, contentTypeFor, validateDocumentFile } from '@/lib/documents';
 import { canUpdateTask } from '@/lib/permissions';
 import { getViewer } from '@/lib/session';
 import { findTaskForViewer } from '@/lib/task-access';
@@ -88,7 +90,28 @@ export async function addHistoryEntry(_previous: TaskActionState, formData: Form
 
   if (!(await authorizeTask(taskId))) return { error: 'Task not found' };
 
-  await getDb().insert(historiques).values({ description: parsedDescription.data, taskId });
+  const upload = formData.get('file');
+  const attachedFile = upload instanceof File && upload.size > 0 ? upload : null;
+  if (attachedFile) {
+    const problem = validateDocumentFile(attachedFile);
+    if (problem) return { error: problem };
+  }
+
+  const [entry] = await getDb()
+    .insert(historiques)
+    .values({ description: parsedDescription.data, taskId })
+    .returning({ id: historiques.id });
+
+  if (attachedFile) {
+    await put(buildDocumentPathname(taskId, attachedFile.name), attachedFile, {
+      access: 'private',
+      addRandomSuffix: false,
+      contentType: contentTypeFor(attachedFile.name),
+    }).then(async (blob) => {
+      await getDb().insert(documentPaths).values({ path: blob.pathname, taskId, histId: entry.id });
+    });
+  }
+
   revalidatePath(`/division/tasks/${taskId}/history`);
   return { saved: true };
 }
